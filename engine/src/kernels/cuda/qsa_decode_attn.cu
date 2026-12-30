@@ -1,3 +1,4 @@
+#include "strata/kernels/sm37_compat.cuh"
 #include "../../backends/cuda/native_bf16.cuh"
 #include "strata/core/dispatch_stats.hpp"
 // src/kernels/cuda/qsa_decode_attn.cu - see include/strata/kernels/qsa_decode_attn.hpp.
