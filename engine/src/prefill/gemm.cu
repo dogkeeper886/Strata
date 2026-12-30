@@ -2158,8 +2158,9 @@ void Gemm::f16_impl(const uint16_t* X, const uint16_t* W, float* Y, int64_t T, i
             return;
         }
     }
-    // Pascal, STRATA_DENSE_F32=1: cublasSgemm on FP32 copies (dense_f32_on above: where it is bitwise the FP16 call)
-    if (const int64_t min_t = beta == 0.0f ? dense_f32_min_t(N, K) : 0; min_t > 0 && T >= min_t && dense_f32_on()) {
+    // Pascal, STRATA_DENSE_F32=1, or Kepler (< sm_50 where cublasGemmEx f16 returns ARCH_MISMATCH): cublasSgemm on FP32 copies
+    const bool kepler_f32 = current_cc() > 0 && current_cc() < 50;
+    if (const int64_t min_t = beta == 0.0f ? dense_f32_min_t(N, K) : 0; kepler_f32 || (min_t > 0 && T >= min_t && dense_f32_on())) {
         const int64_t n_sl = (T * K + kXSliceElems - 1) / kXSliceElems;   // even slices of at most 64 MiB as fp32
         const int64_t x_rows = (T + n_sl - 1) / n_sl;
         // grow() frees a buffer an earlier GEMM on this stream may still read
