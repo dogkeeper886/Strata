@@ -1320,7 +1320,7 @@ int2* split_scratch(void* stream, size_t entries) {
 }  // namespace
 
 bool sample_greedy_cluster(const float* logits, int n_tokens, int n_vocab, int* out, void* stream) {
-#if defined(__HIPCC__)
+#if defined(__HIPCC__) || !defined(CUDART_VERSION) || CUDART_VERSION < 11080
     (void) logits; (void) n_tokens; (void) n_vocab; (void) out; (void) stream;
     return false;
 #else
@@ -2077,6 +2077,7 @@ __global__ void mtp_greedy_select_prob_cond_kernel(const float* __restrict__ log
                             cond_handle, cond_is_init, t, kMtpCondPickThreads);
 }
 
+#if defined(CUDART_VERSION) && CUDART_VERSION >= 11080
 bool mtp_cond_pick_cluster_ok(cudaStream_t stream, cudaLaunchConfig_t& cfg, cudaLaunchAttribute (&at)[1]) {
     static std::atomic<int> ok[64]{};
     int dev = 0;
@@ -2108,6 +2109,7 @@ bool mtp_cond_pick_cluster_ok(cudaStream_t stream, cudaLaunchConfig_t& cfg, cuda
     }
     return cur == 1;
 }
+#endif
 
 #if defined(CUDART_VERSION) && CUDART_VERSION >= 12040
 __global__ void mtp_cond_gate_kernel(const float* __restrict__ probs_dev, float* __restrict__ cum_dev,
@@ -2184,6 +2186,7 @@ bool mtp_greedy_select_prob_cond(const float* logits, int n_vocab, const int32_t
     float* cond_cum_dev = cond != nullptr ? cond->cum_dev : nullptr;
     const unsigned long long cond_handle = cond != nullptr ? cond->handle : 0ull;
     const int cond_is_init = cond != nullptr ? cond->is_init : 0;
+#if defined(CUDART_VERSION) && CUDART_VERSION >= 11080
     cudaLaunchConfig_t cfg{};
     cudaLaunchAttribute at[1];
     if (mtp_cond_pick_cluster_ok(s, cfg, at)) {
@@ -2197,6 +2200,7 @@ bool mtp_greedy_select_prob_cond(const float* logits, int n_vocab, const int32_t
         }
         return true;
     }
+#endif
     mtp_greedy_select_prob_cond_kernel<<<kMtpCondPickBlocks, kMtpCondPickThreads, 0, s>>>(
         logits, n_vocab, dvocab, R_src, R_stride, row_dev, R_dst, out_ids, out_probs,
         tok_dst, m_out, j, m_prob, (MtpCondPickScratch*) scratch,

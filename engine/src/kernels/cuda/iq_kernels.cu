@@ -5023,6 +5023,7 @@ __global__ void __launch_bounds__(256) s26_down_l_kernel(const unsigned long lon
         for (int q = 0; q < RPW; ++q)
 #pragma unroll
             for (int c = 0; c < GRP_NC; ++c) s[q][c] = 0.0f;
+#if __cplusplus >= 202002L
         if constexpr (BAL > 0) {   // S26: 5 items per lane instead of 8 / 4, in BAL groups (loads first)
             constexpr int NI = 2 * S26_HMAX, IT = RPW * NI / 32;
             static_assert(RPW * NI % 32 == 0, "whole steps");
@@ -5053,6 +5054,7 @@ __global__ void __launch_bounds__(256) s26_down_l_kernel(const unsigned long lon
                 (group.template operator()<Q * G>(std::make_integer_sequence<int, (IT - Q * G < G ? IT - Q * G : G)>{}), ...);
             }(std::make_integer_sequence<int, BAL>{});
         } else
+#endif
         for (int k = lane; k < nb * 2; k += 32) {
             const int kbx = k / 2, iqs = 2 * (k % 2);
             Split<20>::W w[RPW];
@@ -7616,8 +7618,8 @@ __global__ void __launch_bounds__(NT) native_down_lds_kernel(const unsigned long
     using F = Fmt<TD>;
     static_assert(NT == 256 || (NT == 512 && (TD == 8 || TD == 12 || TD == 13 || TD == 14 || TD == 21)));
     constexpr int kWarps = NT / 32;
-    constexpr bool kStageSplit = (TD == 16 || TD == 17 || TD == 18 || TD == 21 || TD == 22);
-    constexpr bool kLoadFast = kStageSplit || (TD == 40 && NVFP4_FAST);
+    static constexpr bool kStageSplit = (TD == 16 || TD == 17 || TD == 18 || TD == 21 || TD == 22);
+    static constexpr bool kLoadFast = kStageSplit || (TD == 40 && NVFP4_FAST);
 #if STRATA_IQ_W32
     constexpr int kGridN = (TD == 22) ? 2048 : (TD == 17) ? 1024 : (TD == 16 || TD == 21) ? 512 : (TD == 18) ? 256 : 1;
 #else

@@ -21,7 +21,9 @@
 
 #if defined(__CUDACC__) && !defined(__HIPCC__)
 #include <cuda_fp16.h>
+#if defined(CUDART_VERSION) && CUDART_VERSION >= 11080
 #include <cuda_fp8.h>
+#endif
 #endif
 
 #if defined(__HIPCC__)
@@ -102,7 +104,11 @@ STRATA_KVF8_HD uint8_t kv_fp8_from_f32(float x) {
 #if defined(__CUDACC__) && !defined(__HIPCC__)
 /// Two packed E4M3 bytes (low byte -> .x, high byte -> .y) -> exact __half2 via Ada+ hardware cvt.
 __device__ __forceinline__ __half2 kv_fp8x2_to_half2(uint16_t pair) {
+#if defined(CUDART_VERSION) && CUDART_VERSION >= 11080 && defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 890
     return static_cast<__half2>(__nv_cvt_fp8x2_to_halfraw2(static_cast<__nv_fp8x2_storage_t>(pair), __NV_E4M3));
+#else
+    return __floats2half2_rn(kv_fp8_to_f32((uint8_t) (pair & 0xFFu)), kv_fp8_to_f32((uint8_t) (pair >> 8)));
+#endif
 }
 #endif
 

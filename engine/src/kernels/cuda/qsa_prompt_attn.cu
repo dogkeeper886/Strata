@@ -231,7 +231,7 @@ __global__ void __launch_bounds__(THREADS) prompt_attn_kernel(const float* __res
         return page >= 0 ? (page * n_kv_heads + kvh) * page_size + (cell % page_size) : -1;
     };
     auto fetch = [&](int c0) {
-        if constexpr (PREFETCH) {
+        if constexpr (KV_MODE == 1 && PF) {
 #pragma unroll
             for (int j = 0; j < PPT; ++j) {
                 const int i = t + j * THREADS, c = i / KP, pc = i % KP;

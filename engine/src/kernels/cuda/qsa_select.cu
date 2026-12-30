@@ -4,6 +4,7 @@
 #include "strata/execution/runtime_policy.hpp"
 #include "strata/core/dispatch_stats.hpp"
 #include "strata/core/sm75_series.hpp"
+#include "/src/build-cuda11-sm61/cuda114_compat.h"
 #include <cuda_runtime.h>
 #include "strata/core/nv8211.hpp"
 #include "strata/core/geometry.hpp"
@@ -26,6 +27,7 @@
 #endif  // STRATA_RTX30_CUDA
 #include "strata/kernels/tilecert_qsa_contract.hpp"
 
+#include "/src/build-cuda11-sm61/cuda114_compat.h"
 #include <cuda_runtime.h>
 
 #include <algorithm>

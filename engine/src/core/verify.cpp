@@ -6292,7 +6292,7 @@ bool Verifier::capture(int T, std::string& err) {
     }
 #endif
     unsigned long long iflags = 0;
-#if !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906) && !defined(STRATA_GPU_METAL)
+#if !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906) && !defined(STRATA_GPU_METAL) && defined(CUDART_VERSION) && CUDART_VERSION >= 12000
     if (graph_prio_on()) {   // STRATA_GRAPH_PRIO: the nodes run at their own (captured or repaired) priorities
         apply_node_priorities(graph, T);
         iflags = cudaGraphInstantiateFlagUseNodePriority;
@@ -9355,7 +9355,7 @@ void Verifier::note_prio_tail(cudaStream_t on, int prio) {
 // capture copied none from the streams (design 1's R1: some drivers read back 0 everywhere), each priority stream's
 // nodes are found by walking its noted tails back to the noted forks and the attribute is set per node.
 void Verifier::apply_node_priorities(cudaGraph_t graph, int T) {
-#if !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906) && !defined(STRATA_GPU_METAL)
+#if !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906) && !defined(STRATA_GPU_METAL) && defined(CUDART_VERSION) && CUDART_VERSION >= 12000
     int lo = 0, hi = 0;
     if (cudaDeviceGetStreamPriorityRange(&lo, &hi) != cudaSuccess) { (void) cudaGetLastError(); return; }
     auto histogram = [&](std::map<int, int>& h) {
@@ -9446,7 +9446,7 @@ bool Verifier::instantiate_evicting(cudaGraphExec_t& ex, cudaGraph_t graph, cons
     }
 #endif
     cudaGraphExec_t got = nullptr;
-    cudaError_t ie = cudaGraphInstantiate(&got, graph, flags);
+    cudaError_t ie = cudaGraphInstantiate(&got, graph, nullptr, nullptr, 0);
     // Never evict a working graph to instantiate the optional split top-k graph.
     if (ie == cudaErrorMemoryAllocation && keep_t > 0 && split_topk_at_ && sel_long_) {
         capture_oom_ = true;
@@ -9459,7 +9459,7 @@ bool Verifier::instantiate_evicting(cudaGraphExec_t& ex, cudaGraph_t graph, cons
         if (!evict_batch_graph(key, evicted, err, keep_single)) return false;
         if (evicted) {
             ++freed;
-            ie = cudaGraphInstantiate(&got, graph, flags);
+            ie = cudaGraphInstantiate(&got, graph, nullptr, nullptr, 0);
         }
     }
     if (freed > 0)
@@ -9473,7 +9473,7 @@ bool Verifier::instantiate_evicting(cudaGraphExec_t& ex, cudaGraph_t graph, cons
         if (!evict_window_graph(keep_t, evicted, err)) return false;
         if (evicted) {
             ++freed_sizes;
-            ie = cudaGraphInstantiate(&got, graph, flags);
+            ie = cudaGraphInstantiate(&got, graph, nullptr, nullptr, 0);
         }
     }
     if (freed_sizes > 0)

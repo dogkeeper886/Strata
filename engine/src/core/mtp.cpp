@@ -2371,7 +2371,7 @@ bool finish_capture(cudaStream_t cs, bool ok, cudaGraphExec_t& exec, const char*
         return false;
     }
     cudaGraphExec_t got = nullptr;   // (a failed instantiate leaves nothing in the member)
-    const cudaError_t ie = ce != cudaSuccess ? ce : cudaGraphInstantiate(&got, graph, 0);
+    const cudaError_t ie = ce != cudaSuccess ? ce : cudaGraphInstantiate(&got, graph, nullptr, nullptr, 0);
     if (out_ie) *out_ie = ie;
     if (ie != cudaSuccess) {
         if (graph) cudaGraphDestroy(graph);
@@ -2782,7 +2782,7 @@ bool MtpDrafter::capture_cond_chain(int T, int max_steps, bool coupled, int tier
         prev_deps.assign(1, cond_node);
     }
     cudaGraphExec_t got = nullptr;
-    e = cudaGraphInstantiate(&got, root_g, 0);
+    e = cudaGraphInstantiate(&got, root_g, nullptr, nullptr, 0);
     if (e != cudaSuccess) return fail_fallback("instantiate", e);
     mtp_list_nodes(root_g, coupled ? "cond chain (coupled)" : "cond chain");
     cleanup();

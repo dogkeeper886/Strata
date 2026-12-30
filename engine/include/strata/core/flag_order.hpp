@@ -93,13 +93,18 @@ inline bool flag_b_memop_try_write(cudaStream_t copy, uint32_t* host_flag, uint3
 #endif
     static const WriteVal32Fn fn = []() -> WriteVal32Fn {
         void* p = nullptr;
-        cudaDriverEntryPointQueryResult q = cudaDriverEntryPointSymbolNotFound;
 #if defined(CUDART_VERSION) && CUDART_VERSION >= 12050
+        cudaDriverEntryPointQueryResult q = cudaDriverEntryPointSymbolNotFound;
         const cudaError_t e = cudaGetDriverEntryPointByVersion("cuStreamWriteValue32", &p, 12000, cudaEnableDefault, &q);
-#else
-        const cudaError_t e = cudaGetDriverEntryPoint("cuStreamWriteValue32", &p, cudaEnableDefault, &q);
-#endif
         if (e == cudaSuccess && q == cudaDriverEntryPointSuccess && p != nullptr) {
+#elif defined(CUDART_VERSION) && CUDART_VERSION >= 11080
+        cudaDriverEntryPointQueryResult q = cudaDriverEntryPointSymbolNotFound;
+        const cudaError_t e = cudaGetDriverEntryPoint("cuStreamWriteValue32", &p, cudaEnableDefault, &q);
+        if (e == cudaSuccess && q == cudaDriverEntryPointSuccess && p != nullptr) {
+#else
+        const cudaError_t e = cudaGetDriverEntryPoint("cuStreamWriteValue32", &p, cudaEnableDefault);
+        if (e == cudaSuccess && p != nullptr) {
+#endif
             return reinterpret_cast<WriteVal32Fn>(p);
         }
         (void) cudaGetLastError();

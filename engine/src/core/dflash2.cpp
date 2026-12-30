@@ -1534,7 +1534,7 @@ bool Dflash2Drafter::capture(int n, const float* taps, std::string& err) {
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) {
         err = std::string("dflash2: capture: ") + cudaGetErrorString(ce);
@@ -1874,7 +1874,7 @@ bool Dflash2Drafter::capture_spec_ctx(int n, const float* taps, std::string& err
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs2_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) {
         err = std::string("dflash2: spec_ctx capture: ") + cudaGetErrorString(ce);
@@ -2757,7 +2757,7 @@ bool Dflash2Drafter::capture_blk_dev(std::string& err) {
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec_blk_dev_, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec_blk_dev_, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) {
         err = std::string("dflash2: blk_dev capture: ") + cudaGetErrorString(ce);
@@ -2794,7 +2794,7 @@ bool Dflash2Drafter::capture_b2_b3(std::string& err) {
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec_b2_b3_, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec_b2_b3_, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) {
         err = std::string("dflash2: b2_b3 capture: ") + cudaGetErrorString(ce);
@@ -3312,7 +3312,7 @@ bool Dflash2Drafter::joint_block(Dflash2Drafter** slots, std::string& err) {
         }
         cudaGraph_t graph = nullptr;
         auto status = cudaStreamEndCapture(cs_, &graph);
-        if (status == cudaSuccess) status = cudaGraphInstantiate(&slot_graph_, graph, 0);
+        if (status == cudaSuccess) status = cudaGraphInstantiate(&slot_graph_, graph, nullptr, nullptr, 0);
         if (graph) cudaGraphDestroy(graph);
         if (status != cudaSuccess) { err = cudaGetErrorString(status); return false; }
         partners_[0] = slots[1];
@@ -3553,7 +3553,7 @@ bool Dflash2Drafter::capture_eagle(int n_prefix, std::string& err) {
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) { err = std::string("dflash2: eagle capture: ") + cudaGetErrorString(ce); return false; }
     if (cudaGraphUpload(slot, cs_) != cudaSuccess || cudaStreamSynchronize(cs_) != cudaSuccess) (void) cudaGetLastError();
@@ -3757,7 +3757,7 @@ bool Dflash2Drafter::capture_2branch(int n_prefix, bool use_eagle, std::string& 
     cudaGraph_t graph = nullptr;
     cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
     if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, 0);
+    if (ce == cudaSuccess) ce = cudaGraphInstantiate(&slot, graph, nullptr, nullptr, 0);
     if (graph) cudaGraphDestroy(graph);
     if (ce != cudaSuccess) { err = std::string("dflash2: 2br capture: ") + cudaGetErrorString(ce); return false; }
     if (cudaGraphUpload(slot, cs_) != cudaSuccess || cudaStreamSynchronize(cs_) != cudaSuccess) (void) cudaGetLastError();
@@ -4247,7 +4247,7 @@ bool Dflash2Drafter::draft_slots(const BatchSlotItem* items, int n_items, int ma
             cudaGraph_t graph = nullptr;
             cudaError_t ce = cudaStreamEndCapture(cs_, &graph);
             if (!ok) { if (graph) cudaGraphDestroy(graph); return false; }
-            if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec, graph, 0);
+            if (ce == cudaSuccess) ce = cudaGraphInstantiate(&exec, graph, nullptr, nullptr, 0);
             if (graph) cudaGraphDestroy(graph);
             if (ce != cudaSuccess) {
                 err = std::string("dflash2 draft_slots capture: ") + cudaGetErrorString(ce);

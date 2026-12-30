@@ -22,6 +22,7 @@
 #include "strata/kernels/pdl.hpp"
 
 #include <cuda_fp16.h>
+#include "/src/build-cuda11-sm61/cuda114_compat.h"
 #include <cuda_runtime.h>
 
 #include <algorithm>

@@ -528,9 +528,9 @@ __global__ void __launch_bounds__(256, 4) gr_write_norm_rs_tok_kernel(
     pf_lds_barrier();
 
 #if defined(__GFX12__)
-    constexpr bool V8 = (N == 2048 && GRW_PER4 == 2 && (R16 || DM16 || FUSE_INJ));
+    static constexpr bool V8 = (N == 2048 && GRW_PER4 == 2 && (R16 || DM16 || FUSE_INJ));
 #else
-    constexpr bool V8 = false;
+    static constexpr bool V8 = false;
 #endif
     float4 bo_v[GRW_PER4];
     if constexpr (FUSE_COMBINE) {

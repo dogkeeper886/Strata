@@ -62,13 +62,13 @@ bool pdl_launch_ok(const void* kernel, cudaStream_t stream);
 #endif
 
 __device__ __forceinline__ void pdl_wait() {
-#if !defined(__HIPCC__) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
+#if !defined(__HIPCC__) && defined(CUDART_VERSION) && CUDART_VERSION >= 12000 && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
     asm volatile("griddepcontrol.wait;" ::: "memory");
 #endif
 }
 
 __device__ __forceinline__ void pdl_trigger() {
-#if !defined(__HIPCC__) && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
+#if !defined(__HIPCC__) && defined(CUDART_VERSION) && CUDART_VERSION >= 12000 && defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
     asm volatile("griddepcontrol.launch_dependents;" :::);
 #endif
 }
@@ -78,7 +78,7 @@ __device__ __forceinline__ void pdl_trigger() {
 template <typename... KArgs, typename... Args>
 inline void launch_pdl(void (*kernel)(KArgs...), dim3 grid, dim3 block, size_t smem, cudaStream_t stream,
                        Args&&... args) {
-#if !defined(__HIPCC__)
+#if !defined(__HIPCC__) && defined(CUDART_VERSION) && CUDART_VERSION >= 12000
     // BW-MEASURE: inside the verify recorder with STRATA_DF_PDL on, the two notes below say whether a launch got the programmatic edge
     if (pdl_scope() && pdl_launch_ok((const void*) kernel, stream)) {
         strata::dispatch::note("pdl: launch with a programmatic edge");

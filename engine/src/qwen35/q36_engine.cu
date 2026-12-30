@@ -3616,7 +3616,7 @@ struct Engine {
             CK(cudaStreamBeginCapture(st, cudaStreamCaptureModeThreadLocal));
             body();
             const cudaError_t ec = cudaStreamEndCapture(st, &graph);
-            const cudaError_t ei = (ec == cudaSuccess && graph != nullptr) ? cudaGraphInstantiate(&gx, graph, 0) : ec;
+            const cudaError_t ei = (ec == cudaSuccess && graph != nullptr) ? cudaGraphInstantiate(&gx, graph, nullptr, nullptr, 0) : ec;
             if (graph != nullptr) (void) cudaGraphDestroy(graph);
             if (ei != cudaSuccess) {
                 if (strata::core::volta_forever_active()) {

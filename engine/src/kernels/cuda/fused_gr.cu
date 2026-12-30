@@ -34,6 +34,7 @@
 #if !defined(__HIPCC__)
 #include <cuda_bf16.h>
 #endif
+#include "/src/build-cuda11-sm61/cuda114_compat.h"
 #include <cuda_runtime.h>
 
 #include <atomic>
@@ -15053,7 +15054,7 @@ int rdna_gr_check(int dev, std::string* why) {
                 rdna_gr_read_multi(a[1], T, set[1].xn, st, nullptr, 0);
                 gok = cudaStreamEndCapture(st, &g) == cudaSuccess;
             }
-            if (gok) gok = cudaGraphInstantiate(&ge, g, 0) == cudaSuccess;
+            if (gok) gok = cudaGraphInstantiate(&ge, g, nullptr, nullptr, 0) == cudaSuccess;
             if (gok) gok = cudaGraphLaunch(ge, st) == cudaSuccess && cudaStreamSynchronize(st) == cudaSuccess;
             if (verdict == 2 && !gok) {
                 *why = "capturing the read into a graph failed";

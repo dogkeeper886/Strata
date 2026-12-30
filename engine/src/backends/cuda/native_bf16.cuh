@@ -7,7 +7,7 @@
 namespace strata::kv16 {
 using memory::KvFormat;
 __device__ __forceinline__ uint16_t write_bf16(float x) {
-#if defined(__HIPCC__)
+#if defined(__HIPCC__) || (defined(__CUDA_ARCH__) && __CUDA_ARCH__ < 800) || (defined(CUDART_VERSION) && CUDART_VERSION < 12000)
     const uint32_t u=__float_as_uint(x);
     return uint16_t((u+0x7fffu+((u>>16)&1u))>>16);
 #else
